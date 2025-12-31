@@ -3,9 +3,28 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import Hls from 'hls.js';
 import { Station } from '../types';
 
+// Proxy list to bypass CORS on MP3 streams (many radio servers block cross-origin)
+const MP3_PROXIES = [
+  'https://corsproxy.io/?',
+  'https://api.allorigins.win/raw?url=',
+];
+
+const buildSources = (station: Station): string[] => {
+  // HLS: keep direct only (Hls.js handles CORS differently)
+  if (station.type === 'hls') return [station.streamUrl];
+  // MP3: try direct first, then proxies
+  return [
+    station.streamUrl,
+    ...MP3_PROXIES.map((p) => `${p}${encodeURIComponent(station.streamUrl)}`),
+  ];
+};
+
 export const useAudioPlayer = (station: Station | null) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const hlsRef = useRef<Hls | null>(null);
+  const stationRef = useRef<Station | null>(null);
+  const sourcesRef = useRef<string[]>([]);
+  const sourceIndexRef = useRef(0);
   
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -24,23 +43,44 @@ export const useAudioPlayer = (station: Station | null) => {
     const handlePlaying = () => setIsLoading(false);
     
     const handleError = (e: Event) => {
-        const target = e.target as HTMLAudioElement;
-        if (!target) return;
+      const target = e.target as HTMLAudioElement;
+      if (!target) return;
 
-        const err = target.error;
-        
-        // Ignore errors if no source is set
-        if (!target.src || target.src === window.location.href) return;
+      const err = target.error;
 
-        if (err) {
-            console.error(`Audio Playback Error: Code ${err.code} - ${err.message}`);
-        } else {
-            console.error("Unknown Audio Error occurred");
+      // Ignore errors if no source is set
+      if (!target.src || target.src === window.location.href) return;
+
+      // Try next source if available (for MP3 with proxies)
+      const sources = sourcesRef.current;
+      const idx = sourceIndexRef.current;
+      if (sources.length > 0 && idx < sources.length - 1) {
+        const nextIdx = idx + 1;
+        sourceIndexRef.current = nextIdx;
+        const nextSrc = sources[nextIdx];
+        target.pause();
+        target.src = nextSrc;
+        try {
+          target.load();
+          target.play().catch(() => {});
+        } catch (_) {
+          // ignore load/play errors; will fall through to error UI if next also fails
         }
-        
-        setError(true);
-        setIsLoading(false);
+        setError(false);
+        setIsLoading(true);
         setIsPlaying(false);
+        return;
+      }
+
+      if (err) {
+        console.error(`Audio Playback Error: Code ${err.code} - ${err.message}`);
+      } else {
+        console.error('Unknown Audio Error occurred');
+      }
+
+      setError(true);
+      setIsLoading(false);
+      setIsPlaying(false);
     };
 
     audio.addEventListener('play', handlePlay);
@@ -82,6 +122,10 @@ export const useAudioPlayer = (station: Station | null) => {
     setError(false);
     setIsPlaying(false);
     
+    stationRef.current = station;
+    sourcesRef.current = station ? buildSources(station) : [];
+    sourceIndexRef.current = 0;
+
     // Cleanup previous HLS instance
     if (hlsRef.current) {
       hlsRef.current.destroy();
@@ -118,7 +162,7 @@ export const useAudioPlayer = (station: Station | null) => {
         });
         
         hlsRef.current = hls;
-        hls.loadSource(station.streamUrl);
+        hls.loadSource(sourcesRef.current[0]);
         hls.attachMedia(audio);
         
         hls.on(Hls.Events.MANIFEST_PARSED, () => {
@@ -161,7 +205,8 @@ export const useAudioPlayer = (station: Station | null) => {
     } 
     // Standard MP3/Direct Stream Handling
     else {
-      audio.src = station.streamUrl;
+      const source = sourcesRef.current[0];
+      audio.src = source;
       playAudio();
     }
 
@@ -173,9 +218,13 @@ export const useAudioPlayer = (station: Station | null) => {
       audioRef.current.pause();
     } else {
       if (error) {
-         // Simple reload on error retry
-         const currentSrc = station.streamUrl;
-         audioRef.current.src = currentSrc;
+         // Retry: advance to next source if available, else retry current
+         const sources = sourcesRef.current;
+         const idx = sourceIndexRef.current;
+         const nextIdx = Math.min(idx + 1, Math.max(sources.length - 1, 0));
+         sourceIndexRef.current = nextIdx;
+         const retrySrc = sources[nextIdx] ?? station.streamUrl;
+         audioRef.current.src = retrySrc;
          setError(false);
          setIsLoading(true);
       }
