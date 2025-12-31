@@ -183,17 +183,6 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
         </div>
       </div>
 
-      {/* Crosshair in center of screen (Aesthetic) */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-0 opacity-30">
-          <div className="w-[200px] h-[200px] border border-white/10 rounded-full flex items-center justify-center relative">
-             <div className="w-1 h-4 bg-green-500/50 absolute top-0"></div>
-             <div className="w-1 h-4 bg-green-500/50 absolute bottom-0"></div>
-             <div className="w-4 h-1 bg-green-500/50 absolute left-0"></div>
-             <div className="w-4 h-1 bg-green-500/50 absolute right-0"></div>
-             <div className="w-2 h-2 bg-green-400 rounded-full shadow-[0_0_10px_rgba(74,222,128,0.8)]"></div>
-          </div>
-      </div>
-      
       {/* Overlay Vignette */}
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.4)_100%)]"></div>
     </>
