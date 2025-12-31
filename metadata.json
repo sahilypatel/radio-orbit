@@ -1,0 +1,5 @@
+{
+  "name": "Radio Orbit",
+  "description": "A 3D interactive globe to explore and listen to radio stations from around the world, inspired by Radio Garden.",
+  "requestFramePermissions": []
+}
