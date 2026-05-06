@@ -66,9 +66,11 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
       <div className="absolute top-0 left-0 p-6 z-10 pointer-events-none">
         <h1 className="text-3xl font-bold tracking-tighter text-white drop-shadow-lg flex items-center gap-2">
             <Globe className="text-green-400" />
-            <span>RADIO <span className="text-green-400">ORBIT</span></span>
+            <span>RADIO <span className="text-green-400">ORBIT</span> — Free Web Radio Streaming App</span>
         </h1>
-        <p className="text-xs text-gray-400 font-mono-tech mt-1 tracking-widest">LIVE GLOBAL TUNER v1.0</p>
+        <p className="text-xs text-gray-400 font-mono-tech mt-1 tracking-widest max-w-2xl">
+          Discover and listen to thousands of online radio stations from around the world, directly in your browser. Experience the best online radio player with no downloads required.
+        </p>
       </div>
 
       {/* Bottom Left: Station Info & Controls */}
