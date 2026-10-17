@@ -8,15 +8,8 @@ export interface Station {
   streamUrl: string;
   type: 'hls' | 'mp3';
   tags: string[];
-}
-
-export interface GlobeState {
-  isDragging: boolean;
-}
-
-export interface AudioState {
-  isPlaying: boolean;
-  isLoading: boolean;
-  error: boolean;
-  volume: number;
+  favicon?: string;
+  homepage?: string;
+  // Radio Browser station id, used to report plays back to the directory
+  uuid?: string;
 }

@@ -1,10 +1,8 @@
-
 import { Station } from './types';
 
-export const STATIONS: Station[] = [
-  // === NORTH AMERICA ===
-  
-  // USA
+// Used only when the Radio Browser directory can't be reached. Every stream here
+// was verified to play; the live directory replaces this list on normal loads.
+export const FALLBACK_STATIONS: Station[] = [
   {
     id: 'us-kexp',
     name: 'KEXP 90.3',
@@ -15,50 +13,6 @@ export const STATIONS: Station[] = [
     streamUrl: 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3',
     type: 'mp3',
     tags: ['Indie', 'Alternative']
-  },
-  {
-    id: 'us-kcrw',
-    name: 'KCRW',
-    city: 'Los Angeles',
-    country: 'USA',
-    lat: 34.0195,
-    lng: -118.4912,
-    streamUrl: 'https://kcrw.streamguys1.com/kcrw_192k_mp3_e24',
-    type: 'mp3',
-    tags: ['Eclectic', 'NPR']
-  },
-  {
-    id: 'us-somafm-groove',
-    name: 'SomaFM Groove Salad',
-    city: 'San Francisco',
-    country: 'USA',
-    lat: 37.7749,
-    lng: -122.4194,
-    streamUrl: 'https://ice4.somafm.com/groovesalad-128-mp3',
-    type: 'mp3',
-    tags: ['Ambient', 'Chill']
-  },
-  {
-    id: 'us-somafm-defcon',
-    name: 'SomaFM DEF CON',
-    city: 'San Francisco',
-    country: 'USA',
-    lat: 37.7849,
-    lng: -122.4094,
-    streamUrl: 'https://ice4.somafm.com/defcon-128-mp3',
-    type: 'mp3',
-    tags: ['Electronic', 'Dark']
-  },
-  {
-    id: 'us-jazz24',
-    name: 'Jazz24',
-    city: 'Seattle',
-    country: 'USA',
-    lat: 47.6162,
-    lng: -122.3421,
-    streamUrl: 'https://live.wostreaming.net/direct/ppm-jazz24aac-ibc1',
-    type: 'mp3',
-    tags: ['Jazz', 'Classics']
   },
   {
     id: 'us-wfmu',
@@ -72,17 +26,6 @@ export const STATIONS: Station[] = [
     tags: ['Freeform', 'Eclectic']
   },
   {
-    id: 'us-classical',
-    name: 'Classical KUSC',
-    city: 'Los Angeles',
-    country: 'USA',
-    lat: 34.0522,
-    lng: -118.2437,
-    streamUrl: 'https://kusc.streamguys1.com/kusc-128k.mp3',
-    type: 'mp3',
-    tags: ['Classical', 'Orchestra']
-  },
-  {
     id: 'us-wnyc',
     name: 'WNYC FM',
     city: 'New York',
@@ -93,60 +36,6 @@ export const STATIONS: Station[] = [
     type: 'mp3',
     tags: ['News', 'Talk']
   },
-
-  // Canada
-  {
-    id: 'ca-cbc-music',
-    name: 'CBC Music',
-    city: 'Toronto',
-    country: 'Canada',
-    lat: 43.6532,
-    lng: -79.3832,
-    streamUrl: 'https://cbcradiolive.akamaized.net/hls/live/2041653/ES_R2TOR/master.m3u8',
-    type: 'hls',
-    tags: ['Canadian', 'Mixed']
-  },
-  {
-    id: 'ca-cfuv',
-    name: 'CFUV 101.9',
-    city: 'Victoria',
-    country: 'Canada',
-    lat: 48.4284,
-    lng: -123.3656,
-    streamUrl: 'https://ais-sa2.cdnstream1.com/2440_128.mp3',
-    type: 'mp3',
-    tags: ['College', 'Alternative']
-  },
-
-  // Mexico
-  {
-    id: 'mx-reactor',
-    name: 'Reactor 105.7',
-    city: 'Mexico City',
-    country: 'Mexico',
-    lat: 19.4326,
-    lng: -99.1332,
-    streamUrl: 'https://reactor.streaming-pro.com:6162/stream',
-    type: 'mp3',
-    tags: ['Rock', 'Alternative']
-  },
-
-  // === SOUTH AMERICA ===
-  
-  // Brazil
-  {
-    id: 'br-cultura',
-    name: 'Cultura Brasil',
-    city: 'São Paulo',
-    country: 'Brazil',
-    lat: -23.5505,
-    lng: -46.6333,
-    streamUrl: 'https://stream.radio.co/s8f26b2f9e/listen',
-    type: 'mp3',
-    tags: ['Brazilian', 'Culture']
-  },
-
-  // Argentina
   {
     id: 'ar-metro',
     name: 'Metro 95.1',
@@ -158,8 +47,6 @@ export const STATIONS: Station[] = [
     type: 'mp3',
     tags: ['Rock', 'Pop']
   },
-
-  // Chile
   {
     id: 'cl-futuro',
     name: 'Futuro 88.9',
@@ -171,56 +58,6 @@ export const STATIONS: Station[] = [
     type: 'mp3',
     tags: ['Rock', 'Alternative']
   },
-
-  // === EUROPE ===
-
-  // UK
-  {
-    id: 'uk-bbc6',
-    name: 'BBC Radio 6 Music',
-    city: 'London',
-    country: 'UK',
-    lat: 51.5074,
-    lng: -0.1278,
-    streamUrl: 'https://stream.live.vc.bbcmedia.co.uk/bbc_6music',
-    type: 'mp3',
-    tags: ['Alternative', 'Indie']
-  },
-  {
-    id: 'uk-bbc1',
-    name: 'BBC Radio 1',
-    city: 'London',
-    country: 'UK',
-    lat: 51.5174,
-    lng: -0.1378,
-    streamUrl: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_one',
-    type: 'mp3',
-    tags: ['Pop', 'Chart']
-  },
-  {
-    id: 'uk-bbc4',
-    name: 'BBC Radio 4',
-    city: 'London',
-    country: 'UK',
-    lat: 51.4974,
-    lng: -0.1178,
-    streamUrl: 'https://stream.live.vc.bbcmedia.co.uk/bbc_radio_fourfm',
-    type: 'mp3',
-    tags: ['Talk', 'Culture']
-  },
-  {
-    id: 'uk-absolute',
-    name: 'Absolute Radio',
-    city: 'London',
-    country: 'UK',
-    lat: 51.5274,
-    lng: -0.1078,
-    streamUrl: 'https://icecast.thisisdax.com/AbsoluteRadio',
-    type: 'mp3',
-    tags: ['Rock', 'Classics']
-  },
-
-  // France
   {
     id: 'fr-fip',
     name: 'FIP',
@@ -254,8 +91,6 @@ export const STATIONS: Station[] = [
     type: 'mp3',
     tags: ['News', 'Talk']
   },
-
-  // Germany
   {
     id: 'de-dlf',
     name: 'Deutschlandfunk',
@@ -289,8 +124,6 @@ export const STATIONS: Station[] = [
     type: 'mp3',
     tags: ['Classical', 'Orchestra']
   },
-
-  // Netherlands
   {
     id: 'nl-3fm',
     name: 'NPO 3FM',
@@ -313,8 +146,6 @@ export const STATIONS: Station[] = [
     type: 'mp3',
     tags: ['Classical', 'Culture']
   },
-
-  // Belgium
   {
     id: 'be-stubru',
     name: 'Studio Brussel',
@@ -337,8 +168,6 @@ export const STATIONS: Station[] = [
     type: 'mp3',
     tags: ['Classical', 'Jazz']
   },
-
-  // Switzerland
   {
     id: 'ch-srf3',
     name: 'SRF 3',
@@ -372,8 +201,6 @@ export const STATIONS: Station[] = [
     type: 'mp3',
     tags: ['Classical', 'Orchestra']
   },
-
-  // Austria
   {
     id: 'at-fm4',
     name: 'FM4',
@@ -396,8 +223,6 @@ export const STATIONS: Station[] = [
     type: 'mp3',
     tags: ['Classical', 'Culture']
   },
-
-  // Italy
   {
     id: 'it-rai3',
     name: 'Rai Radio 3',
@@ -409,21 +234,6 @@ export const STATIONS: Station[] = [
     type: 'mp3',
     tags: ['Classical', 'Culture']
   },
-
-  // Spain
-  {
-    id: 'es-radio3',
-    name: 'Radio 3',
-    city: 'Madrid',
-    country: 'Spain',
-    lat: 40.4168,
-    lng: -3.7038,
-    streamUrl: 'https://dispatcher.rndfnk.com/crtve/radio3/main/mp3/high',
-    type: 'mp3',
-    tags: ['Alternative', 'Indie']
-  },
-
-  // Portugal
   {
     id: 'pt-antena3',
     name: 'Antena 3',
@@ -435,8 +245,6 @@ export const STATIONS: Station[] = [
     type: 'mp3',
     tags: ['Alternative', 'Rock']
   },
-
-  // Ireland
   {
     id: 'ie-rte-lyric',
     name: 'RTÉ Lyric FM',
@@ -448,8 +256,6 @@ export const STATIONS: Station[] = [
     type: 'mp3',
     tags: ['Classical', 'Arts']
   },
-
-  // Norway
   {
     id: 'no-p3',
     name: 'NRK P3',
@@ -472,8 +278,6 @@ export const STATIONS: Station[] = [
     type: 'mp3',
     tags: ['Jazz', 'Blues']
   },
-
-  // Sweden
   {
     id: 'se-p3',
     name: 'Sveriges Radio P3',
@@ -485,8 +289,6 @@ export const STATIONS: Station[] = [
     type: 'mp3',
     tags: ['Pop', 'Swedish']
   },
-
-  // Denmark
   {
     id: 'dk-p3',
     name: 'DR P3',
@@ -499,45 +301,6 @@ export const STATIONS: Station[] = [
     tags: ['Pop', 'Danish']
   },
   {
-    id: 'dk-p6',
-    name: 'DR P6 Beat',
-    city: 'Copenhagen',
-    country: 'Denmark',
-    lat: 55.6861,
-    lng: 12.5583,
-    streamUrl: 'https://live-icy.dr.dk/A/A29H.mp3',
-    type: 'mp3',
-    tags: ['Rock', 'Indie']
-  },
-
-  // Finland
-  {
-    id: 'fi-ylex',
-    name: 'YleX',
-    city: 'Helsinki',
-    country: 'Finland',
-    lat: 60.1695,
-    lng: 24.9354,
-    streamUrl: 'https://icecast.live.yle.fi/radio/ylex/icecast.audio',
-    type: 'mp3',
-    tags: ['Pop', 'Finnish']
-  },
-
-  // Poland
-  {
-    id: 'pl-trojka',
-    name: 'Polskie Radio Trójka',
-    city: 'Warsaw',
-    country: 'Poland',
-    lat: 52.2297,
-    lng: 21.0122,
-    streamUrl: 'https://stream.polskieradio.pl/pr3/pr3.sdp.mp3',
-    type: 'mp3',
-    tags: ['Culture', 'Music']
-  },
-
-  // Czech Republic
-  {
     id: 'cz-vltava',
     name: 'Vltava',
     city: 'Prague',
@@ -548,8 +311,6 @@ export const STATIONS: Station[] = [
     type: 'mp3',
     tags: ['Classical', 'Culture']
   },
-
-  // Greece
   {
     id: 'gr-cosmos',
     name: 'Kosmos FM',
@@ -560,212 +321,6 @@ export const STATIONS: Station[] = [
     streamUrl: 'https://radiostreaming.ert.gr/ert-kosmos',
     type: 'mp3',
     tags: ['World', 'Jazz']
-  },
-
-  // Iceland
-  {
-    id: 'is-ras2',
-    name: 'RÚV Rás 2',
-    city: 'Reykjavik',
-    country: 'Iceland',
-    lat: 64.1466,
-    lng: -21.9426,
-    streamUrl: 'https://icecast.ruv.is/ras2/96.mp3',
-    type: 'mp3',
-    tags: ['Pop', 'Icelandic']
-  },
-
-  // === ASIA ===
-
-  // Japan
-  {
-    id: 'jp-jwave',
-    name: 'J-Wave',
-    city: 'Tokyo',
-    country: 'Japan',
-    lat: 35.6762,
-    lng: 139.6503,
-    streamUrl: 'https://stream.j-wave.co.jp/jwave',
-    type: 'mp3',
-    tags: ['J-Pop', 'Urban']
-  },
-
-  // South Korea
-  {
-    id: 'kr-arirang',
-    name: 'Arirang Radio',
-    city: 'Seoul',
-    country: 'South Korea',
-    lat: 37.5665,
-    lng: 126.9780,
-    streamUrl: 'https://amdlive-ch01-ctnd-com.akamaized.net/arirang_1ch/smil:arirang_1ch.smil/playlist.m3u8',
-    type: 'hls',
-    tags: ['K-Pop', 'Korean']
-  },
-
-  // Hong Kong
-  {
-    id: 'hk-rthk4',
-    name: 'RTHK Radio 4',
-    city: 'Hong Kong',
-    country: 'Hong Kong',
-    lat: 22.3193,
-    lng: 114.1694,
-    streamUrl: 'https://rthkaudio4-lh.akamaihd.net/i/radio4_1@355870/master.m3u8',
-    type: 'hls',
-    tags: ['Classical', 'English']
-  },
-
-  // India
-  {
-    id: 'in-aib',
-    name: 'All India Radio',
-    city: 'Delhi',
-    country: 'India',
-    lat: 28.7041,
-    lng: 77.1025,
-    streamUrl: 'https://air.pc.cdn.bitgravity.com/air/live/pbaudio001/playlist.m3u8',
-    type: 'hls',
-    tags: ['Indian', 'Classical']
-  },
-
-  // Thailand
-  {
-    id: 'th-fm91',
-    name: 'FM 91 Traffic',
-    city: 'Bangkok',
-    country: 'Thailand',
-    lat: 13.7563,
-    lng: 100.5018,
-    streamUrl: 'https://streaming.thaipbs.or.th/live/fm91trafficradio/playlist.m3u8',
-    type: 'hls',
-    tags: ['Thai', 'Talk']
-  },
-
-  // Israel
-  {
-    id: 'il-kan88',
-    name: 'Kan 88',
-    city: 'Tel Aviv',
-    country: 'Israel',
-    lat: 32.0853,
-    lng: 34.7818,
-    streamUrl: 'https://kan88.media.kan.org.il/hls/live/2105694/2105694/master.m3u8',
-    type: 'hls',
-    tags: ['Hebrew', 'Culture']
-  },
-
-  // UAE
-  {
-    id: 'ae-lovin',
-    name: 'Lovin Dubai',
-    city: 'Dubai',
-    country: 'UAE',
-    lat: 25.2048,
-    lng: 55.2708,
-    streamUrl: 'https://stream.zeno.fm/0u8h3wr2ztzuv',
-    type: 'mp3',
-    tags: ['Pop', 'International']
-  },
-
-  // === AFRICA ===
-
-  // South Africa
-  {
-    id: 'za-5fm',
-    name: '5FM',
-    city: 'Johannesburg',
-    country: 'South Africa',
-    lat: -26.2041,
-    lng: 28.0473,
-    streamUrl: 'https://iono.fm/c/5207',
-    type: 'mp3',
-    tags: ['Dance', 'Urban']
-  },
-  {
-    id: 'za-safm',
-    name: 'SAfm',
-    city: 'Cape Town',
-    country: 'South Africa',
-    lat: -33.9249,
-    lng: 18.4241,
-    streamUrl: 'https://iono.fm/c/6015',
-    type: 'mp3',
-    tags: ['News', 'Talk']
-  },
-
-  // Kenya
-  {
-    id: 'ke-capital',
-    name: 'Capital FM Kenya',
-    city: 'Nairobi',
-    country: 'Kenya',
-    lat: -1.2864,
-    lng: 36.8172,
-    streamUrl: 'https://capitalfm.streamguys1.com/capitalext.aac',
-    type: 'mp3',
-    tags: ['Hits', 'African']
-  },
-
-  // === OCEANIA ===
-
-  // Australia
-  {
-    id: 'au-triplej',
-    name: 'Triple J',
-    city: 'Sydney',
-    country: 'Australia',
-    lat: -33.8688,
-    lng: 151.2093,
-    streamUrl: 'https://live-radio01.mediahubaustralia.com/2TJW/mp3/',
-    type: 'mp3',
-    tags: ['Alternative', 'Indie']
-  },
-  {
-    id: 'au-doublej',
-    name: 'Double J',
-    city: 'Sydney',
-    country: 'Australia',
-    lat: -33.8588,
-    lng: 151.2193,
-    streamUrl: 'https://live-radio01.mediahubaustralia.com/DJDW/mp3/',
-    type: 'mp3',
-    tags: ['Indie', 'Classic']
-  },
-  {
-    id: 'au-classic',
-    name: 'ABC Classic',
-    city: 'Melbourne',
-    country: 'Australia',
-    lat: -37.8136,
-    lng: 144.9631,
-    streamUrl: 'https://live-radio01.mediahubaustralia.com/ABCFM/mp3/',
-    type: 'mp3',
-    tags: ['Classical', 'Orchestra']
-  },
-
-  // New Zealand
-  {
-    id: 'nz-rnz-nat',
-    name: 'RNZ National',
-    city: 'Wellington',
-    country: 'New Zealand',
-    lat: -41.2865,
-    lng: 174.7762,
-    streamUrl: 'https://rnz-live.akamaized.net/national.mp3',
-    type: 'mp3',
-    tags: ['News', 'Talk']
-  },
-  {
-    id: 'nz-rnz-concert',
-    name: 'RNZ Concert',
-    city: 'Wellington',
-    country: 'New Zealand',
-    lat: -41.2965,
-    lng: 174.7662,
-    streamUrl: 'https://rnz-live.akamaized.net/concert.mp3',
-    type: 'mp3',
-    tags: ['Classical', 'Jazz']
   }
 ];
 

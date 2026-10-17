@@ -1,245 +1,142 @@
-
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Hls from 'hls.js';
 import { Station } from '../types';
+import { reportPlay } from '../services/stations';
 
-// Proxy list to bypass CORS on MP3 streams (many radio servers block cross-origin)
-const MP3_PROXIES = [
-  'https://corsproxy.io/?',
-  'https://api.allorigins.win/raw?url=',
-];
+// Live streams that haven't started by now are treated as offline.
+const CONNECT_TIMEOUT = 15000;
 
-const buildSources = (station: Station): string[] => {
-  // HLS: keep direct only (Hls.js handles CORS differently)
-  if (station.type === 'hls') return [station.streamUrl];
-  // MP3: try direct first, then proxies
-  return [
-    station.streamUrl,
-    ...MP3_PROXIES.map((p) => `${p}${encodeURIComponent(station.streamUrl)}`),
-  ];
-};
+export type PlayerStatus = 'idle' | 'loading' | 'playing' | 'paused' | 'error';
 
-export const useAudioPlayer = (station: Station | null) => {
+export const useAudioPlayer = () => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const hlsRef = useRef<Hls | null>(null);
+  const timeoutRef = useRef<number | undefined>(undefined);
+  const tokenRef = useRef(0);
   const stationRef = useRef<Station | null>(null);
-  const sourcesRef = useRef<string[]>([]);
-  const sourceIndexRef = useRef(0);
-  
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(false);
+
+  const [station, setStation] = useState<Station | null>(null);
+  const [status, setStatus] = useState<PlayerStatus>('idle');
   const [volume, setVolume] = useState(0.8);
 
-  // Initialize Audio Element
+  const teardown = useCallback(() => {
+    window.clearTimeout(timeoutRef.current);
+    hlsRef.current?.destroy();
+    hlsRef.current = null;
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+  }, []);
+
+  const fail = useCallback(() => {
+    teardown();
+    setStatus('error');
+  }, [teardown]);
+
   useEffect(() => {
     const audio = new Audio();
+    audio.preload = 'none';
     audioRef.current = audio;
-    audio.volume = volume;
 
-    const handlePlay = () => setIsPlaying(true);
-    const handlePause = () => setIsPlaying(false);
-    const handleWaiting = () => setIsLoading(true);
-    const handlePlaying = () => setIsLoading(false);
-    
-    const handleError = (e: Event) => {
-      const target = e.target as HTMLAudioElement;
-      if (!target) return;
-
-      const err = target.error;
-
-      // Ignore errors if no source is set
-      if (!target.src || target.src === window.location.href) return;
-
-      // Try next source if available (for MP3 with proxies)
-      const sources = sourcesRef.current;
-      const idx = sourceIndexRef.current;
-      if (sources.length > 0 && idx < sources.length - 1) {
-        const nextIdx = idx + 1;
-        sourceIndexRef.current = nextIdx;
-        const nextSrc = sources[nextIdx];
-        target.pause();
-        target.src = nextSrc;
-        try {
-          target.load();
-          target.play().catch(() => {});
-        } catch (_) {
-          // ignore load/play errors; will fall through to error UI if next also fails
-        }
-        setError(false);
-        setIsLoading(true);
-        setIsPlaying(false);
-        return;
-      }
-
-      if (err) {
-        console.error(`Audio Playback Error: Code ${err.code} - ${err.message}`);
-      } else {
-        console.error('Unknown Audio Error occurred');
-      }
-
-      setError(true);
-      setIsLoading(false);
-      setIsPlaying(false);
+    const handlePlaying = () => {
+      window.clearTimeout(timeoutRef.current);
+      setStatus('playing');
+    };
+    const handleWaiting = () => setStatus((s) => (s === 'playing' ? 'loading' : s));
+    const handlePause = () => setStatus((s) => (s === 'playing' ? 'paused' : s));
+    const handleError = () => {
+      if (stationRef.current && audio.getAttribute('src')) fail();
     };
 
-    audio.addEventListener('play', handlePlay);
-    audio.addEventListener('pause', handlePause);
-    audio.addEventListener('waiting', handleWaiting);
     audio.addEventListener('playing', handlePlaying);
+    audio.addEventListener('waiting', handleWaiting);
+    audio.addEventListener('pause', handlePause);
     audio.addEventListener('error', handleError);
 
     return () => {
-      audio.removeEventListener('play', handlePlay);
-      audio.removeEventListener('pause', handlePause);
-      audio.removeEventListener('waiting', handleWaiting);
       audio.removeEventListener('playing', handlePlaying);
+      audio.removeEventListener('waiting', handleWaiting);
+      audio.removeEventListener('pause', handlePause);
       audio.removeEventListener('error', handleError);
-      
-      if (hlsRef.current) {
-        hlsRef.current.destroy();
-      }
-      audio.pause();
-      audio.src = '';
-      audio.load();
+      teardown();
     };
-  }, []);
+  }, [fail, teardown]);
 
-  // Handle Volume Changes
   useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.volume = volume;
-    }
+    if (audioRef.current) audioRef.current.volume = volume;
   }, [volume]);
 
-  // Handle Station Change
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
+  // Called straight from click handlers so mobile browsers count it as a user gesture.
+  const tune = useCallback(
+    (next: Station) => {
+      const audio = audioRef.current;
+      if (!audio) return;
+      const token = ++tokenRef.current;
 
-    // Reset UI state
-    setIsLoading(!!station);
-    setError(false);
-    setIsPlaying(false);
-    
-    stationRef.current = station;
-    sourcesRef.current = station ? buildSources(station) : [];
-    sourceIndexRef.current = 0;
+      teardown();
+      stationRef.current = next;
+      setStation(next);
+      setStatus('loading');
 
-    // Cleanup previous HLS instance
-    if (hlsRef.current) {
-      hlsRef.current.destroy();
-      hlsRef.current = null;
-    }
+      timeoutRef.current = window.setTimeout(() => {
+        if (token === tokenRef.current) fail();
+      }, CONNECT_TIMEOUT);
 
-    // Fully stop previous audio
-    audio.pause();
-    audio.removeAttribute('src');
-    try {
-      audio.load(); 
-    } catch (e) {
-      // Ignore load interruptions
-    }
-
-    if (!station) return;
-
-    const playAudio = async () => {
-      try {
-        if (audioRef.current) await audioRef.current.play();
-      } catch (e) {
-        console.warn("Autoplay was prevented or the stream failed to start.", e);
-        setIsPlaying(false);
-      }
-    };
-
-    // HLS Stream Handling
-    if (station.type === 'hls') {
-      if (Hls.isSupported()) {
-        const hls = new Hls({
-            enableWorker: true,
-            lowLatencyMode: true,
-            backBufferLength: 60,
-        });
-        
+      const nativeHls = audio.canPlayType('application/vnd.apple.mpegurl') !== '';
+      if (next.type === 'hls' && !nativeHls) {
+        if (!Hls.isSupported()) {
+          fail();
+          return;
+        }
+        const hls = new Hls({ enableWorker: true });
         hlsRef.current = hls;
-        hls.loadSource(sourcesRef.current[0]);
-        hls.attachMedia(audio);
-        
-        hls.on(Hls.Events.MANIFEST_PARSED, () => {
-          playAudio();
-        });
-        
         hls.on(Hls.Events.ERROR, (_event, data) => {
-          if (!data) return;
-          
-          if (data.fatal) {
-             console.warn(`HLS Fatal Error: ${data.type} - ${data.details}`);
-             switch (data.type) {
-                case Hls.ErrorTypes.NETWORK_ERROR:
-                    console.log('Attempting HLS network recovery...');
-                    hls.startLoad();
-                    break;
-                case Hls.ErrorTypes.MEDIA_ERROR:
-                    console.log('Attempting HLS media recovery...');
-                    hls.recoverMediaError();
-                    break;
-                default:
-                    console.error('Unrecoverable HLS error. Destroying instance.');
-                    hls.destroy();
-                    setError(true);
-                    setIsLoading(false);
-                    break;
-             }
-          }
+          if (data.fatal && token === tokenRef.current) fail();
         });
-      } 
-      // Native HLS (Safari/iOS)
-      else if (audio.canPlayType('application/vnd.apple.mpegurl')) {
-        audio.src = station.streamUrl;
-        playAudio();
+        hls.loadSource(next.streamUrl);
+        hls.attachMedia(audio);
       } else {
-        console.error("HLS playback is not supported in this browser.");
-        setError(true);
-        setIsLoading(false);
+        audio.src = next.streamUrl;
       }
-    } 
-    // Standard MP3/Direct Stream Handling
-    else {
-      const source = sourcesRef.current[0];
-      audio.src = source;
-      playAudio();
-    }
 
-  }, [station]);
-
-  const togglePlay = useCallback(() => {
-    if (!audioRef.current || !station) return;
-    if (isPlaying) {
-      audioRef.current.pause();
-    } else {
-      if (error) {
-         // Retry: advance to next source if available, else retry current
-         const sources = sourcesRef.current;
-         const idx = sourceIndexRef.current;
-         const nextIdx = Math.min(idx + 1, Math.max(sources.length - 1, 0));
-         sourceIndexRef.current = nextIdx;
-         const retrySrc = sources[nextIdx] ?? station.streamUrl;
-         audioRef.current.src = retrySrc;
-         setError(false);
-         setIsLoading(true);
-      }
-      audioRef.current.play().catch(e => {
-        console.error("Manual playback initiation failed:", e);
+      audio.play().catch((error: DOMException) => {
+        if (token !== tokenRef.current) return;
+        // Autoplay blocked: leave the station loaded and let the user press play.
+        if (error.name === 'NotAllowedError') {
+          window.clearTimeout(timeoutRef.current);
+          setStatus('paused');
+        }
       });
+
+      reportPlay(next);
+    },
+    [fail, teardown]
+  );
+
+  // Pausing live radio stops it; playing again reconnects to the live edge.
+  const togglePlay = useCallback(() => {
+    const current = stationRef.current;
+    if (!current) return;
+    if (status === 'playing' || status === 'loading') {
+      tokenRef.current++;
+      teardown();
+      setStatus('paused');
+    } else {
+      tune(current);
     }
-  }, [isPlaying, station, error]);
+  }, [status, teardown, tune]);
 
   return {
-    isPlaying,
-    isLoading,
-    error,
+    station,
+    status,
+    isPlaying: status === 'playing',
+    isLoading: status === 'loading',
+    error: status === 'error',
     volume,
     setVolume,
-    togglePlay
+    togglePlay,
+    tune,
   };
 };

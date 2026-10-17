@@ -1,20 +1,14 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Radio Orbit
 
-# Run and deploy your AI Studio app
+A 3D globe for exploring and streaming live radio from around the world: [radio-orbit.vercel.app](https://radio-orbit.vercel.app)
 
-This contains everything you need to run your app locally.
+Stations come from [Radio Browser](https://www.radio-browser.info), a free community directory that health-checks streams daily. The app loads ~1,500 popular HTTPS stations with known locations and caches them for six hours; if the directory can't be reached it falls back to a small verified list in `constants.ts`.
 
-View your app in AI Studio: https://ai.studio/apps/drive/1lUbx1cgElOz4pjtSQWJlbEVZFYJQ3hMG
+## Run locally
 
-## Run Locally
+```bash
+npm install
+npm run dev
+```
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+No API keys needed.
